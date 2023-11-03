@@ -1,0 +1,18 @@
+stages:
+  - build
+
+variables:
+  DOCKER_DRIVER: overlay2
+
+build_image:
+  stage: build
+  image: docker:20.10.8
+  services:
+    - docker:20.10.8-dind
+  script:
+    - docker build -t edep-sim-image .
+    - docker tag edep-sim-image:latest edep-sim-container/edep-sim-image:latest
+    - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD edep-sim-container
+    - docker push edep-sim-container/edep-sim-image:latest
+  only:
+    - master
