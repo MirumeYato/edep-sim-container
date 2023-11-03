@@ -22,3 +22,5 @@ docker build --pull --rm -f "Dockerfile" -t edep-sim-container:latest "."
 ```
 3. After finishing of the instalation you will see new window of pcmanfm explorer. You can continue on work in it (cmd can be called pressing f4 bottom or you can find it in "Tools"->"open current folder in terminal") or open started image in VScode (load docker extantion, find started image and press "Attach shell" or "Attach VScode")
 
+## Links
+original repo https://github.com/ClarkMcGrew/edep-sim/tree/master
