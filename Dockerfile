@@ -13,19 +13,6 @@ RUN  apt-get update -q\
         # for GEANT4_USE_GDML=ON
         libxerces-c-dev
 
-
-# bad attemption with conda
-# I just do not undestand what is installing and how to use it
-# ENV CONDA miniconda3/condabin/conda 
-# RUN cd $HOME/ \
-#     && mkdir -p ~/miniconda3 \
-#     && wget https://repo.anaconda.com/miniconda/Miniconda3-latest-Linux-x86_64.sh -O ~/miniconda3/miniconda.sh \
-#     && bash ~/miniconda3/miniconda.sh -b -u -p ~/miniconda3 \
-#     && rm -rf ~/miniconda3/miniconda.sh \
-#     && ~/miniconda3/bin/conda init bash \
-#     && ./$CONDA install -yc conda-forge geant4 \
-#     && ./$CONDA install -yc "conda-forge/label/cf202003" geant4
-
 ### Geant4 installation (see https://geant4-userdoc.web.cern.ch/UsersGuides/InstallationGuide/html/installguide.html#buildandinstall)
 RUN cd $HOME/ \
       && mkdir Geant4 \
@@ -50,9 +37,17 @@ RUN cd $HOME/ \
             -DGEANT4_INSTALL_DATA=ON \
             -DCMAKE_CXX_STANDARD=17 $HOME/Geant4/geant4-v10.7.4\
       # next line will cost some time
-      && make -j4 \
+      && make -j8 \
+      && echo "" \
+      && echo "G4 Maked" \
+      && echo "" \
       && make install \
-      && source $HOME/Geant4/geant4-v10.7.4-install/bin/geant4.sh 
+      && echo "" \
+      && echo "G4 installation have DONE" \
+      && echo "" \
+      && cd $HOME/Geant4/geant4-v10.7.4-install/bin/ \
+      && chmod +x geant4.sh \
+      && ./geant4.sh 
 ## test example creation (see https://dev.asifmoda.com/geant4/zapusk-primera)
 RUN cd $HOME/Geant4 \
       && mkdir projects \
@@ -62,26 +57,33 @@ RUN cd $HOME/Geant4 \
       && cp -r $HOME/Geant4/geant4-v10.7.4/examples/basic/B1/. ./projects/test_1/ \
       && cd projects/test_1-build \
       && cmake -DCMAKE_CXX_STANDARD=17 -DGeant4_DIR=$HOME/Geant4/geant4-v10.7.4-build/ ../test_1 \
-      && make -j4      
+      && make -j8      
       #to run example use ./exampleB1 inside test_1-build
 ### edep-sim install:
 RUN cd $HOME/ \
       && mkdir edep-sim-directory \
-      && cd edep-sim-directory\
+      && cd edep-sim-directory \
       && git clone https://github.com/ClarkMcGrew/edep-sim.git \
       && mkdir edep-sim-build \
       && cd edep-sim-build \
       && cmake -DCMAKE_CXX_STANDARD=17 -DCMAKE_INSTALL_PREFIX=$HOME/edep-sim-directory/edep-sim-install $HOME/edep-sim-directory/edep-sim \
-      && make -j4 \
+      && make -j8 \      
+      && echo "" \
+      && echo "edep-sim Maked" \
+      && echo "" \
       && make doc \
       && make install \
-      && export PATH=$PATH:$HOME/edep-sim-directory/edep-sim-install/bin \
-      && export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:$HOME/edep-sim-directory/edep-sim-install/lib
+      && echo "" \
+      && echo "edep-sim installation have DONE" \
+      && echo "" 
 ### create sh file for path and library path update
-RUN echo "source $HOME/Geant4/geant4-v10.7.4-install/bin/geant4.sh " >> $HOME/edep-sim-directory/edep-sim.sh \
+RUN echo "source $HOME/Geant4/geant4-v10.7.4-install/bin/geant4.sh" >> $HOME/edep-sim-directory/edep-sim.sh \
       && echo "export PATH=$PATH:$HOME/edep-sim-directory/edep-sim-install/bin" >> $HOME/edep-sim-directory/edep-sim.sh \
-      && echo "export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:$HOME/edep-sim-directory/edep-sim-install/lib" >> $HOME/edep-sim-directory/edep-sim.sh
-      
+      && echo "export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:$HOME/edep-sim-directory/edep-sim-install/lib" >> $HOME/edep-sim-directory/edep-sim.sh \
+      && cd $HOME/edep-sim-directory/ \
+      && chmod +x edep-sim.sh \
+      && ./edep-sim.sh
 
+      
 ENV DISPLAY=host.docker.internal:0.0
 CMD pcmanfm
